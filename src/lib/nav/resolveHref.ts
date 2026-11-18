@@ -53,9 +53,9 @@ function normalizeWpUrlToPath(url: string) {
   const FITNESS_PROGRAM_FILTER_BY_LABEL: Record<string, string> = {
     // Fitness
     "Fitness": "/programs?" + buildQuery({ offeringType: "Class,Drop-In,Lessons/Training", programArea: "Aquatics,Group Fitness,Personal Training,SilverSneakers,Walking", headerVariant: "fitness" }),
-    "Group Fitness Classes": "/programs?" + buildQuery({ offeringType: "Class", programArea: "Group Fitness", headerVariant: "group-fitness" }),
-    "SilverSneakers": "/programs?" + buildQuery({ offeringType: "Class", programArea: "SilverSneakers,Group Fitness", headerVariant: "silversneakers" }),
-    "Renew Active/One Pass": "/programs?" + buildQuery({ offeringType: "Class", programArea: "Group Fitness", headerVariant: "renew-active" }),
+    "Group Fitness Classes": "/programs?" + buildQuery({ programArea: "Group Fitness", headerVariant: "group-fitness" }),
+    "SilverSneakers": "/programs?" + buildQuery({ programArea: "SilverSneakers,Group Fitness", headerVariant: "silversneakers" }),
+    "Renew Active/One Pass": "/programs?" + buildQuery({ programArea: "Group Fitness", headerVariant: "renew-active" }),
   };
   const SPORTS_AND_RECREATION_PROGRAM_FILTER_BY_LABEL: Record<string, string> = {
     // Sports and Recreation

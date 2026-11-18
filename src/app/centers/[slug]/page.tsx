@@ -295,7 +295,13 @@ export default async function CenterPage(props: CenterPageProps) {
     }),
     fetchCenterDetailPageFields(),
     getCenterAnnouncement(slug),
-    fetchTodaysEvents({ centerSlug: slug, fallbackImageUrl: "/images/VisitPhoto.png" }),
+    fetchTodaysEvents({
+      centerSlug: slug,
+      fallbackImageUrl: "/images/VisitPhoto.png",
+      // Next events for this center, not limited to the coming week.
+      days: null,
+      limit: 2,
+    }),
   ]);
 
   const center = data?.center;
@@ -455,7 +461,8 @@ export default async function CenterPage(props: CenterPageProps) {
   const hasTodayScheduleEmbed = hasTodayCenterScheduleEmbed(slug);
   const showTodaySection = hasTodayScheduleEmbed || isCurlingCenter || todaysEvents.length > 0;
   const upcomingEventCards = todaysEvents.slice(0, 2);
-  const showMoreEventsLink = todaysEvents.length > 2;
+  // Hide when there are fewer than two upcoming events for this center.
+  const showMoreEventsLink = todaysEvents.length >= 2;
   const seeMoreEventsLink = showMoreEventsLink ? (
     <a
       href={`/events?center=${slug}`}

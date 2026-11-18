@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { NavItem } from "@/lib/nav/tree";
+import { getPrimaryNavIconPaths } from "@/lib/nav/getIconPath";
 import ProgramsMegaMenu from "@/components/nav/programsMegaMenu";
 import StandardDropdown from "@/components/nav/standardDropdown";
 import MobileMenu from "@/components/nav/mobileMenu";
@@ -34,6 +35,40 @@ export default function Navbar({
   const spacerRef = useRef<HTMLDivElement>(null);
   const bannerSlotRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  // Warm primary-nav dropdown icons after first paint so cold visits don't
+  // flash missing-image boxes when a menu opens for the first time.
+  useEffect(() => {
+    const paths = getPrimaryNavIconPaths(items);
+    if (paths.length === 0) return;
+
+    let cancelled = false;
+    const preload = () => {
+      if (cancelled) return;
+      for (const src of paths) {
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = src;
+      }
+    };
+
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(preload, { timeout: 2000 });
+    } else {
+      timeoutId = setTimeout(preload, 200);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
+  }, [items]);
 
   useEffect(() => {
     const header = headerRef.current;

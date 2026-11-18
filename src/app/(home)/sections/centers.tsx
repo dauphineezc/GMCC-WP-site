@@ -247,15 +247,16 @@ export default function CentersSection({ heading, centers, corporateWellnessCent
       {/* Desktop */}
       <div className="mt-0 hidden md:block">
         <div className="relative w-full">
-          <div className="relative h-[700px] w-full overflow-hidden">
-            {/* Background image – fixed 700px so zoom never changes with content */}
+          {/* min-h (not fixed h) so tall content grows the section instead of nested scrolling */}
+          <div className="relative min-h-[700px] w-full overflow-hidden">
+            {/* Background image – covers section; object-cover keeps crop stable at 700px+ */}
             <div className="absolute inset-0 bg-neutral-100" aria-hidden="true" />
             {bgUrl ? (
               <img
                 src={bgUrl}
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-[700px] w-full object-cover object-center"
+                className="absolute inset-0 h-full w-full object-cover object-center"
                 style={{ objectPosition: bgPosition }}
               />
             ) : null}
@@ -270,8 +271,8 @@ export default function CentersSection({ heading, centers, corporateWellnessCent
               aria-hidden="true"
             />
 
-            {/* Content – scrollable if list overflows the fixed height */}
-            <div className="relative flex h-full flex-col mx-auto max-w-6xl pl-48 pr-10 pt-12 pb-6 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Content – same visual centering when it fits; no inner scroller when it doesn’t */}
+            <div className="relative mx-auto flex min-h-[700px] max-w-6xl flex-col pl-48 pr-10 pt-12 pb-6">
               <div className="grid grid-cols-[1fr_minmax(400px,340px)] gap-10 flex-1">
                 <div />
 

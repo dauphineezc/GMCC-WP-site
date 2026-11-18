@@ -1,4 +1,5 @@
 // lib/nav/getIconPath.ts
+import type { NavItem } from "@/lib/nav/tree";
 
 /**
  * Converts a nav item label to its corresponding icon path.
@@ -14,5 +15,26 @@ export function getIconPath(label: string): string {
     .join("");
 
   return `/primaryNavIcons/${sanitized}Icon.png`;
+}
+
+/**
+ * Collects static icon paths used by desktop primary-nav dropdowns
+ * (category headers in mega menus, child items in standard dropdowns).
+ */
+export function getPrimaryNavIconPaths(items: NavItem[]): string[] {
+  const paths = new Set<string>();
+
+  for (const item of items) {
+    if (item.children.length === 0) continue;
+
+    const isMegaMenu = item.children.some((child) => child.children.length > 0);
+    for (const child of item.children) {
+      // Mega menus only show icons on the category (2nd) level.
+      if (isMegaMenu && child.children.length === 0) continue;
+      paths.add(getIconPath(child.label));
+    }
+  }
+
+  return [...paths];
 }
 

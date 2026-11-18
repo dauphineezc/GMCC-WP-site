@@ -24,6 +24,7 @@ function StandardDropdown({ item, onClose }: StandardDropdownProps) {
               alt=""
               width={72}
               height={72}
+              unoptimized
               className="w-[72px] h-[72px] object-contain"
             />
           </div>

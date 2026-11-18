@@ -26,6 +26,7 @@ function ProgramsMegaMenu({ item, onClose }: ProgramsMegaMenuProps) {
                 alt=""
                 width={64}
                 height={64}
+                unoptimized
                 className="w-16 h-16 object-contain"
               />
             </div>

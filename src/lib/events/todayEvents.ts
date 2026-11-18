@@ -95,19 +95,21 @@ function addDaysToDateKey(dateKey: string, days: number): string {
 function isStartInLocalDateRange(
   startIso: string,
   fromKey: string,
-  toKey: string,
+  toKey: string | null,
   timeZone: string,
 ): boolean {
   const start = new Date(startIso);
   if (Number.isNaN(start.getTime())) return false;
   const key = localDateKey(start, timeZone);
-  return key >= fromKey && key <= toKey;
+  if (key < fromKey) return false;
+  if (toKey != null && key > toKey) return false;
+  return true;
 }
 
 function findOccurrencesInRange(
   occurrences: EventOccurrence[],
   fromKey: string,
-  toKey: string,
+  toKey: string | null,
   timeZone: string,
 ): EventOccurrence[] {
   return occurrences.filter(
@@ -150,18 +152,25 @@ export function mapTodaysEvents(
   nodes: WpTodayEventNode[],
   options: {
     onDate?: Date;
-    /** Inclusive length of the day window starting at `onDate`. Defaults to 7 (upcoming week). */
-    days?: number;
+    /**
+     * Inclusive length of the day window starting at `onDate`.
+     * Defaults to 7 (upcoming week). Pass `null` for no upper bound
+     * (all future occurrences from `onDate` onward).
+     */
+    days?: number | null;
+    /** After sorting soonest-first, keep at most this many cards. */
+    limit?: number;
     centerSlug?: string;
     fallbackImageUrl?: string | null;
   } = {},
 ): TodayEventCardData[] {
   const onDate = options.onDate ?? new Date();
-  const days = options.days ?? UPCOMING_WEEK_DAYS;
+  const days = options.days === undefined ? UPCOMING_WEEK_DAYS : options.days;
   const timeZone = EVENT_DISPLAY_TIMEZONE;
   const fallbackImageUrl = options.fallbackImageUrl ?? "/images/VisitPhoto.png";
   const fromKey = localDateKey(onDate, timeZone);
-  const toKey = addDaysToDateKey(fromKey, Math.max(days, 1) - 1);
+  const toKey =
+    days == null ? null : addDaysToDateKey(fromKey, Math.max(days, 1) - 1);
 
   const cards: TodayEventCardData[] = [];
 
@@ -174,7 +183,7 @@ export function mapTodaysEvents(
       continue;
     }
 
-    const weekOccurrences = findOccurrencesInRange(
+    const upcomingOccurrences = findOccurrencesInRange(
       parseEventSchedule(fields.eventSchedule),
       fromKey,
       toKey,
@@ -184,7 +193,7 @@ export function mapTodaysEvents(
     const hero = node.featuredImage?.node;
     const objectPosition = mediaFocalPositionCss(hero);
 
-    for (const occurrence of weekOccurrences) {
+    for (const occurrence of upcomingOccurrences) {
       if (!occurrence.start) continue;
 
       const timeLabel = formatWeekEventTimeLabel(occurrence.start, occurrence.end, timeZone);
@@ -207,15 +216,21 @@ export function mapTodaysEvents(
     }
   }
 
-  return cards.sort(
+  const sorted = cards.sort(
     (a, b) => new Date(a.startDatetime).getTime() - new Date(b.startDatetime).getTime(),
   );
+
+  if (options.limit != null && options.limit >= 0) {
+    return sorted.slice(0, options.limit);
+  }
+  return sorted;
 }
 
 export async function fetchTodaysEvents(options: {
   centerSlug?: string;
   fallbackImageUrl?: string | null;
-  days?: number;
+  days?: number | null;
+  limit?: number;
 } = {}): Promise<TodayEventCardData[]> {
   const data = await wpFetch<{
     events?: { nodes?: WpTodayEventNode[] | null } | null;
