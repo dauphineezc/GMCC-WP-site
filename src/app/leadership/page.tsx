@@ -143,7 +143,7 @@ export default async function LeadershipPage() {
       <PhotoWaveHeader
         title={hero.title}
         subheader={hero.subheader}
-        imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}
+        images={hero.images}
         ctas={hero.ctas}
       />
 

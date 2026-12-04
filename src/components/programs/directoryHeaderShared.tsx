@@ -3,6 +3,7 @@
 import React from "react";
 import WysiwygText from "@/components/wysiwygText";
 import { asWysiwyg } from "@/lib/acf";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
 
 type Maybe<T> = T | null | undefined;
 
@@ -49,6 +50,12 @@ export type DirectoryHeaderData = {
   trainers?: Maybe<DirectoryTrainer[]>;
   redirectLabel?: Maybe<string>;
   redirectUrl?: Maybe<string>;
+  /**
+   * Hero background slides for this directory view (from the field group's
+   * `hero_image`, or the source page's hero fields). Empty/missing → the
+   * directory page falls back to its own default hero.
+   */
+  heroImages?: Maybe<HeroImageSlide[]>;
 };
 
 function fileUrl(file: Maybe<ACFFile>) {

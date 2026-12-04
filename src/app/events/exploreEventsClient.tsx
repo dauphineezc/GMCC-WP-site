@@ -10,6 +10,7 @@ import {
   type EventOccurrence,
 } from "@/lib/events/eventSchedule";
 import CentersBadgesOneLine from "@/components/centersBadgesOneLine";
+import DirectoryHero, { type DirectoryHeroData } from "@/components/directoryHero";
 import { mediaFocalPositionCss } from "@/lib/mediaFocalPoint";
 import {
   EventsDirectoryHeader,
@@ -94,6 +95,7 @@ export default function ExploreEventsClient({
   pageSize,
   directoryHeaders,
   defaultTitle,
+  defaultHero,
 }: {
   initialEvents: EventWP[];
   initialPageInfo: PageInfo;
@@ -101,6 +103,8 @@ export default function ExploreEventsClient({
   directoryHeaders: EventsDirectoryHeaderData;
   /** Yoast title for unfiltered /events; filtered views swap in the variant name. */
   defaultTitle?: string;
+  /** /events page hero (WP "events" page). Used as-is unless the active event type has its own hero image. */
+  defaultHero: DirectoryHeroData;
 }) {
   // Infinite scroll state
   const [loadedEvents, setLoadedEvents] = useState<EventWP[]>(initialEvents);
@@ -437,8 +441,18 @@ export default function ExploreEventsClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
   }, [directoryHeaderVariant]);
 
+  // Event-type hero image; undefined → fall back to the events page hero.
+  const variantHeroImages = directoryHeaderVariant
+    ? headerAcf[directoryHeaderVariant]?.heroImages
+    : undefined;
+
   return (
     <>
+      <DirectoryHero
+        title={defaultHero.title}
+        subheader={defaultHero.subheader}
+        images={variantHeroImages && variantHeroImages.length > 0 ? variantHeroImages : defaultHero.images}
+      />
       {/* Page content - constrained width */}
       <div className="mx-auto max-w-6xl px-4 section-y stack-8">
         <header className="stack-2">
@@ -709,6 +723,7 @@ export default function ExploreEventsClient({
                 <a
                   key={e.slug}
                   href={buildEventHref(e.slug, e.displayStart ?? "")}
+                  title={e.title}
                   className="group card card-hover card-link relative flex flex-col overflow-hidden"
                 >
                   {/* Full-bleed image */}

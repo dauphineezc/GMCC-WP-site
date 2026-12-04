@@ -1,7 +1,6 @@
 // src/app/programs/page.tsx
 import { Suspense } from "react";
-import PhotoWaveHeader from "@/components/photoWaveHeader";
-import SolidNavyWaveHeader from "@/components/solidNavyWaveHeader";
+import DirectoryHero from "@/components/directoryHero";
 import {
   fetchPageWithHeroFields,
   resolvePhotoWaveHeaderProps,
@@ -52,17 +51,27 @@ export default async function ExploreProgramsPage() {
   const programs = programsData?.programs?.nodes ?? [];
   const pageInfo = programsData?.programs?.pageInfo ?? { hasNextPage: false, endCursor: null };
 
+  // Default hero: shown for the plain directory and as the fallback whenever a
+  // directory variant has no hero image of its own. The client swaps in the
+  // variant's image (it alone knows the variant — it comes from useSearchParams).
+  const defaultHero = {
+    title: hero.title,
+    subheader: hero.subheader ?? null,
+    images: hero.images,
+  };
+
   return (
     <main>
-      {/* <PhotoWaveHeader
-        title={hero.title}
-        subheader={hero.subheader}
-        imageUrl={hero.imageUrl}
-        imagePosition={hero.imagePosition}
-      /> */}
-      <SolidNavyWaveHeader title={hero.title} description={hero.subheader} />
-      <Suspense fallback={<ProgramsLoadingSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            <DirectoryHero {...defaultHero} />
+            <ProgramsLoadingSkeleton />
+          </>
+        }
+      >
         <ExploreProgramsClient
+          defaultHero={defaultHero}
           initialPrograms={programs}
           initialPageInfo={pageInfo}
           pageSize={PROGRAMS_PAGE_SIZE}

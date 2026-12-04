@@ -5,8 +5,10 @@ import { LAZY_LOAD_PROGRAMS } from "@/lib/programsListQuery";
 import { useRouter } from "next/navigation";
 import { useAppPathname, useAppSearchParams } from "@/lib/appNavigation";
 import CentersBadgesOneLine from "@/components/centersBadgesOneLine";
+import DirectoryHero, { type DirectoryHeroData } from "@/components/directoryHero";
 import {
   ProgramsDirectoryHeader,
+  getDirectoryHeaderHeroImages,
   getProgramsDirectoryHeaderVariant,
   type ProgramsPageACF,
 } from "@/components/programs/programsDirectoryHeader";
@@ -163,6 +165,7 @@ export default function ExploreProgramsClient({
   pageSize,
   directoryHeaderData,
   defaultTitle,
+  defaultHero,
 }: {
   initialPrograms: ProgramWP[];
   initialPageInfo: PageInfo;
@@ -171,6 +174,8 @@ export default function ExploreProgramsClient({
   directoryHeaderData: ProgramsPageACF;
   /** Yoast title for unfiltered /programs; filtered views swap in the variant name. */
   defaultTitle?: string;
+  /** /programs page hero (WP "programs" page). Used as-is unless the active directory variant has its own hero image. */
+  defaultHero: DirectoryHeroData;
 }) {
   // Infinite scroll state
   const [loadedPrograms, setLoadedPrograms] = useState<ProgramWP[]>(initialPrograms);
@@ -419,6 +424,12 @@ export default function ExploreProgramsClient({
     // Depend on the resolved variant string, not headerSearchParams identity —
     // stripping headerVariant from the URL used to cancel in-flight fetches.
   }, [directoryHeaderVariant]);
+
+  // Variant-specific hero image; undefined → fall back to the programs page hero.
+  const variantHeroImages = useMemo(
+    () => getDirectoryHeaderHeroImages(directoryHeaderVariant, directoryAcf),
+    [directoryHeaderVariant, directoryAcf],
+  );
 
   // Helper to find slug by name (case-insensitive)
   const findSlugByName = (options: { slug: string; name: string }[], name: string) => {
@@ -723,6 +734,11 @@ export default function ExploreProgramsClient({
 
   return (
     <>
+      <DirectoryHero
+        title={defaultHero.title}
+        subheader={defaultHero.subheader}
+        images={variantHeroImages ?? defaultHero.images}
+      />
       {/* Page content - constrained width */}
       <div className="mx-auto max-w-6xl px-4 py-8 section-y stack-8">
         <header className="stack-2">
@@ -1065,6 +1081,7 @@ export default function ExploreProgramsClient({
             <a
               href={`/programs/${p.slug}`}
               aria-label={p.title}
+              title={p.title}
               className="card-stretched-link"
             />
           </div>

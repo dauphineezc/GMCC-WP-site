@@ -9,9 +9,9 @@ import {
   mapAmenityNodesWithImages,
   toAmenityDisplayForCenter,
 } from "@/lib/amenities";
-import { acfGalleryPhotoNodes, wpFetch } from "@/lib/wp";
-import { resolveHeroCta } from "@/lib/pageHeroFields";
-import type { HeroCta } from "@/components/photoWaveHeader";
+import { acfGalleryPhotoNodes, resolveWpMediaUrl, wpFetch } from "@/lib/wp";
+import { resolveHeroCta, resolveHeroFieldsImages } from "@/lib/pageHeroFields";
+import type { HeroCta, HeroImageSlide } from "@/components/photoWaveHeader";
 import PhotoWaveHeader from "@/components/photoWaveHeader";
 import NavyWaveSection from "@/components/navyWaveSection";
 import { CenterAnnouncementBar } from "@/components/announcementBar";
@@ -54,9 +54,11 @@ const CENTER_BY_SLUG_QUERY = `
       heroFields {
         heroHeader
         heroSubheader
-        heroImage {
-          node {
-            ${WP_MEDIA_IMAGE_FIELDS}
+        heroImages {
+          heroImage {
+            node {
+              ${WP_MEDIA_IMAGE_FIELDS}
+            }
           }
         }
         heroPrimaryCta {
@@ -321,9 +323,16 @@ export default async function CenterPage(props: CenterPageProps) {
 
 
   const heroFields = center.heroFields ?? null;
-  const heroImageNode = heroFields?.heroImage?.node ?? center.featuredImage?.node ?? null;
-  const heroImageUrl = heroImageNode?.sourceUrl ?? null;
-  const heroImagePosition = mediaFocalPositionCss(heroImageNode);
+
+  // Map heroImages repeater to slides; fall back to featuredImage if none set.
+  const heroSlides: HeroImageSlide[] = (() => {
+    const fromRepeater = resolveHeroFieldsImages(heroFields);
+    if (fromRepeater.length > 0) return fromRepeater;
+    // Fallback: featured image
+    const featNode = center.featuredImage?.node ?? null;
+    const featUrl = resolveWpMediaUrl(featNode?.sourceUrl ?? undefined);
+    return featUrl ? [{ url: featUrl, position: mediaFocalPositionCss(featNode) }] : [];
+  })();
   const heroHeader =
     (heroFields?.heroHeader ?? "").trim() || (center.title ?? "").trim() || "Center";
   const heroSubheaderRaw = (heroFields?.heroSubheader ?? "").trim();
@@ -492,8 +501,7 @@ export default async function CenterPage(props: CenterPageProps) {
       <PhotoWaveHeader
         title={heroHeader}
         subheader={heroSubheader}
-        imageUrl={heroImageUrl}
-        imagePosition={heroImagePosition}
+        images={heroSlides}
         ctas={heroCtas.length > 0 ? heroCtas : undefined}
         flushBottom={true}
         waveFillClassName="text-gmcc-navy"

@@ -80,7 +80,15 @@ export default function LanguagePopover({ className = "" }: { className?: string
         aria-expanded={open}
         aria-label="Language"
       >
-        <Image src="/languageIcon.png" alt="" width={22} height={22} className="w-5 h-5 object-contain" />
+        <Image
+          src="/languageIcon.png"
+          alt=""
+          width={22}
+          height={22}
+          unoptimized
+          priority
+          className="w-5 h-5 object-contain"
+        />
       </button>
 
       {open && (

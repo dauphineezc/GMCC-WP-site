@@ -440,6 +440,7 @@ export default function ExploreCentersClient({ centers }: Props) {
                   <a
                     href={`/centers/${c.slug}`}
                     aria-label={c.title ? `View ${c.title}` : "View center"}
+                    title={c.title ?? undefined}
                     className="card-stretched-link"
                   />
                 </div>

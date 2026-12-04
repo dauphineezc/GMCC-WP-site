@@ -6,6 +6,7 @@ import {
   type ProgramsPageACF,
 } from "./directoryHeaderSection";
 
+export { getDirectoryHeaderHeroImages } from "./directoryHeaderSection";
 export type { ProgramsPageACF };
 
 function getParam(

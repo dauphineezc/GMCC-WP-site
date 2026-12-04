@@ -94,6 +94,7 @@ export default function NewsSection({
               key={p.id}
               href={p.uri ?? "#"}
               aria-label={p.title ?? "Read news item"}
+              title={p.title ?? "Read news item"}
               className={`group card card-hover card-link overflow-hidden p-0 ${CARD_H}`}
             >
               <div className="grid h-full grid-cols-5">

@@ -609,7 +609,7 @@ export default async function RacesPage() {
 
   return (
     <main className="overflow-x-clip">
-      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition} ctas={heroCtas.length ? heroCtas : undefined} />
+      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} images={hero.images} ctas={heroCtas.length ? heroCtas : undefined} />
       <section className="py-4">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 md:grid-cols-2">
           <article className="relative card card-hover bg-gmcc-blue-light/30 overflow-hidden p-8">
@@ -863,6 +863,7 @@ export default async function RacesPage() {
                   <a
                     href={eventHref}
                     aria-label={race.title}
+                    title={race.title}
                     className="card-stretched-link"
                   />
                 </div>

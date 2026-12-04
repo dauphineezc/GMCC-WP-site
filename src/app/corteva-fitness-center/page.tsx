@@ -442,8 +442,7 @@ export default async function CortevaFitnessCenterPage() {
             <PhotoWaveHeader
                 title={heroProps.title}
                 subheader={heroProps.subheader ?? null}
-                imageUrl={heroProps.imageUrl ?? null}
-                imagePosition={heroProps.imagePosition}
+                images={heroProps.images}
                 ctas={heroProps.ctas}
                 flushBottom={true}
                 waveFillClassName="text-gmcc-navy"

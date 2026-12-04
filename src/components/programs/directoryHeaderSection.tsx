@@ -10,6 +10,7 @@ import { PersonalTrainingDirectoryHeader } from "./directory-sections/personalTr
 import { RenewActiveDirectoryHeader } from "./directory-sections/renewActiveDirectoryHeader";
 import { SilversneakersDirectoryHeader } from "./directory-sections/silversneakersDirectoryHeader";
 import { TennisLessonsDirectoryHeader } from "./directory-sections/tennisLessonsDirectoryHeader";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
 import type { DirectoryHeaderData } from "./directoryHeaderShared";
 import { MiddleSchoolAthleticsDirectoryHeader } from "./directory-sections/middleSchoolAthleticsDirectoryHeader";
 import { CommunityDirectoryHeader } from "./directory-sections/communityDirectoryHeader";
@@ -61,6 +62,34 @@ export const PROGRAMS_DIRECTORY_VARIANT_TITLES: Record<DirectoryHeaderVariant, s
   "tennis-lessons": "Tennis Lessons",
   community: "Community",
 };
+
+const DIRECTORY_VARIANT_ACF_KEYS: Record<DirectoryHeaderVariant, keyof ProgramsPageACF> = {
+  camps: "campsDirectoryPageFields",
+  aquatics: "aquaticsDirectoryPageFields",
+  "sports-and-recreation": "sportsAndRecreationDirectoryPageFields",
+  fitness: "fitnessDirectoryPageFields",
+  childcare: "childcareDirectoryPageFields",
+  "group-fitness": "groupFitnessDirectoryPageFields",
+  "middle-school-athletics": "middleSchoolAthleticsDirectoryPageFields",
+  "personal-training": "personalTrainingDirectoryPageFields",
+  "renew-active": "renewActiveDirectoryPageFields",
+  silversneakers: "silversneakersDirectoryPageFields",
+  "tennis-lessons": "tennisLessonsDirectoryPageFields",
+  community: "communityDirectoryPageFields",
+};
+
+/**
+ * Hero slides for a directory variant, or `undefined` when WP has none for it
+ * (callers should fall back to the /programs page hero).
+ */
+export function getDirectoryHeaderHeroImages(
+  variant: DirectoryHeaderVariant | null,
+  acf: ProgramsPageACF,
+): HeroImageSlide[] | undefined {
+  if (!variant) return undefined;
+  const slides = acf[DIRECTORY_VARIANT_ACF_KEYS[variant]]?.heroImages;
+  return slides && slides.length > 0 ? slides : undefined;
+}
 
 /** WP returns `header: null` for empty ACF fields, which would override a spread-in default. */
 function withFallbackTitle<T extends DirectoryHeaderData>(

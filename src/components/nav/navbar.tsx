@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { NavItem } from "@/lib/nav/tree";
-import { getPrimaryNavIconPaths } from "@/lib/nav/getIconPath";
+import { getPrimaryNavIconPaths, UTILITY_NAV_ICON_PATHS } from "@/lib/nav/getIconPath";
 import ProgramsMegaMenu from "@/components/nav/programsMegaMenu";
 import StandardDropdown from "@/components/nav/standardDropdown";
 import MobileMenu from "@/components/nav/mobileMenu";
@@ -36,10 +36,10 @@ export default function Navbar({
   const bannerSlotRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Warm primary-nav dropdown icons after first paint so cold visits don't
-  // flash missing-image boxes when a menu opens for the first time.
+  // Warm header icons after first paint so cold visits don't flash
+  // missing-image boxes (utility icons + primary-nav dropdown icons).
   useEffect(() => {
-    const paths = getPrimaryNavIconPaths(items);
+    const paths = [...UTILITY_NAV_ICON_PATHS, ...getPrimaryNavIconPaths(items)];
     if (paths.length === 0) return;
 
     let cancelled = false;

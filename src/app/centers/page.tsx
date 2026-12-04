@@ -51,7 +51,7 @@ export default async function CentersPage() {
 
   return (
     <main>
-      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition} ctas={hero.ctas} />
+      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} images={hero.images} ctas={hero.ctas} />
       <ExploreCentersClient centers={centers} />
     </main>
   );

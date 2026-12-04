@@ -1,6 +1,6 @@
 // src/app/events/page.tsx
 import { Suspense } from "react";
-import PhotoWaveHeader from "@/components/photoWaveHeader";
+import DirectoryHero from "@/components/directoryHero";
 import {
   fetchPageWithHeroFields,
   resolvePhotoWaveHeaderProps,
@@ -11,7 +11,6 @@ import { fetchEventsDirectoryHeaders } from "@/lib/events/fetchDirectoryHeaders"
 import ExploreEventsClient from "./exploreEventsClient";
 import { WP_MEDIA_IMAGE_FIELDS } from "@/lib/mediaFocalPoint";
 import { REVALIDATE_EVENTS_SECONDS, WP_CACHE_TAGS } from "@/lib/revalidate";
-import SolidNavyWaveHeader from "@/components/solidNavyWaveHeader";
 import { getYoastTitle } from "@/lib/wordpress/seo";
 import { SITE_TITLE_SUFFIX } from "@/lib/siteTitle";
 
@@ -81,12 +80,26 @@ export default async function ExploreEventsPage() {
   const pageInfo = eventsData?.events?.pageInfo ?? { hasNextPage: false, endCursor: null };
   const hero = resolvePhotoWaveHeaderProps(heroPage, "Events");
 
+  // Default hero: used for the plain directory and whenever an event type has no
+  // hero image of its own. The client swaps in the type's image once it knows the filter.
+  const defaultHero = {
+    title: hero.title,
+    subheader: hero.subheader ?? null,
+    images: hero.images,
+  };
+
   return (
     <main>
-      {/* <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}/> */}
-      <SolidNavyWaveHeader title={hero.title} description={hero.subheader} />
-      <Suspense fallback={<EventsLoadingSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            <DirectoryHero {...defaultHero} />
+            <EventsLoadingSkeleton />
+          </>
+        }
+      >
         <ExploreEventsClient
+          defaultHero={defaultHero}
           initialEvents={events}
           initialPageInfo={pageInfo}
           pageSize={PAGE_SIZE}

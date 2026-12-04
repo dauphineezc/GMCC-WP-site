@@ -523,7 +523,7 @@ export default async function CampsPage() {
       <PhotoWaveHeader
         title={hero.title}
         subheader={hero.subheader}
-        imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}
+        images={hero.images}
         ctas={hero.ctas}
         childrenBeforeCtas
       >

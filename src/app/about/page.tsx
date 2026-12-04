@@ -282,8 +282,7 @@ export default async function AboutPage() {
       <PhotoWaveHeader
           title={heroProps.title ?? ""}
           subheader={heroProps.subheader ?? null}
-          imageUrl={heroProps.imageUrl ?? null}
-          imagePosition={heroProps.imagePosition}
+          images={heroProps.images}
           ctas={heroProps.ctas}
           waveFillClassName="text-gmcc-navy"
           waveEdgeClassName="bg-gmcc-navy"

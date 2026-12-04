@@ -1,7 +1,13 @@
 import type { EventsDirectoryHeaderData } from "@/components/events/eventsDirectoryHeader";
 import type { DirectoryHeaderData } from "@/components/programs/directoryHeaderShared";
 import { asWysiwyg } from "@/lib/acf";
-import { pageUriCandidatesForSlug } from "@/lib/pageHeroFields";
+import {
+  DIRECTORY_HERO_IMAGE_GRAPHQL,
+  PAGE_HERO_IMAGES_GRAPHQL,
+  pageUriCandidatesForSlug,
+  resolveDirectoryHeroImage,
+  resolveHeroFieldsImages,
+} from "@/lib/pageHeroFields";
 import { REVALIDATE_EVENTS_SECONDS, WP_CACHE_TAGS } from "@/lib/revalidate";
 import { wpFetch } from "@/lib/wp";
 
@@ -10,11 +16,17 @@ const SIMPLE_DIRECTORY_HEADER_FIELDS = `
   body
 `;
 
+/** Simple groups that carry their own `hero_image` (not the nested tournaments/races headers). */
+const SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO = `
+  ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+  ${DIRECTORY_HERO_IMAGE_GRAPHQL}
+`;
+
 const BONSPIELS_DIRECTORY_HEADER_QUERY = `
   query BonspielsDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
       bonspielsDirectoryPageFields {
-        ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+        ${SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO}
       }
     }
   }
@@ -24,7 +36,7 @@ const TRIPS_DIRECTORY_HEADER_QUERY = `
   query TripsDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
       tripsDirectoryPageFields {
-        ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+        ${SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO}
       }
     }
   }
@@ -34,7 +46,7 @@ const SOCIALS_DIRECTORY_HEADER_QUERY = `
   query SocialsDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
       socialsDirectoryPageFields {
-        ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+        ${SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO}
       }
     }
   }
@@ -44,7 +56,7 @@ const FOOD_DISTRIBUTIONS_DIRECTORY_HEADER_QUERY = `
   query FoodDistributionsDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
       foodDistributionsDirectoryPageFields {
-        ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+        ${SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO}
       }
     }
   }
@@ -55,7 +67,7 @@ const FOOD_DISTRIBUTIONS_BY_NAME_QUERY = `
     pages(where: { name: "food-distributions" }, first: 1) {
       nodes {
         foodDistributionsDirectoryPageFields {
-          ${SIMPLE_DIRECTORY_HEADER_FIELDS}
+          ${SIMPLE_DIRECTORY_HEADER_FIELDS_WITH_HERO}
         }
       }
     }
@@ -65,6 +77,7 @@ const FOOD_DISTRIBUTIONS_BY_NAME_QUERY = `
 const TOURNAMENTS_DIRECTORY_HEADER_QUERY = `
   query TournamentsDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
+      ${PAGE_HERO_IMAGES_GRAPHQL}
       tournamentsPageFields {
         eventDirectoryPageHeader {
           ${SIMPLE_DIRECTORY_HEADER_FIELDS}
@@ -79,6 +92,7 @@ const TOURNAMENTS_DIRECTORY_HEADER_QUERY = `
 const RACES_DIRECTORY_HEADER_QUERY = `
   query RacesDirectoryHeader($uri: ID!) {
     page(id: $uri, idType: URI) {
+      ${PAGE_HERO_IMAGES_GRAPHQL}
       racesPageFields {
         eventDirectoryPageHeader {
           ${SIMPLE_DIRECTORY_HEADER_FIELDS}
@@ -97,6 +111,7 @@ function hasDirectoryHeaderContent(
     header &&
       ((header.header ?? "").toString().trim() ||
         asWysiwyg(header.body) ||
+        (header.heroImages?.length ?? 0) > 0 ||
         (header.redirectLabel ?? "").toString().trim() ||
         (header.redirectUrl ?? "").toString().trim()),
   );
@@ -106,9 +121,11 @@ function normalizeSimpleHeader(
   header: Record<string, any> | null | undefined,
 ): DirectoryHeaderData | undefined {
   if (!header) return undefined;
+  const heroSlides = resolveDirectoryHeroImage(header.heroImage);
   return {
     header: header.header ?? null,
     body: asWysiwyg(header.body) || null,
+    heroImages: heroSlides.length ? heroSlides : null,
   };
 }
 
@@ -168,13 +185,17 @@ function mapLinkedHeader(
   header: Record<string, any> | null | undefined,
   labelKey: string,
   urlKey: string,
+  /** The page's `heroFields` — these headers borrow the page hero image. */
+  pageHeroFields?: Record<string, any> | null,
 ): DirectoryHeaderData | undefined {
   if (!header) return undefined;
+  const heroSlides = resolveHeroFieldsImages(pageHeroFields);
   return {
     header: header.header ?? null,
     body: asWysiwyg(header.body) || null,
     redirectLabel: header[labelKey] ?? null,
     redirectUrl: header[urlKey] ?? null,
+    heroImages: heroSlides.length ? heroSlides : null,
   };
 }
 
@@ -212,6 +233,7 @@ export async function fetchEventsDirectoryHeaders(
           page.tournamentsPageFields?.eventDirectoryPageHeader,
           "tournamentsPageLinkLabel",
           "tournamentsPageLink",
+          page.heroFields,
         ),
       revalidate,
     ),
@@ -229,6 +251,7 @@ export async function fetchEventsDirectoryHeaders(
           page.racesPageFields?.eventDirectoryPageHeader,
           "racesPageLinkLabel",
           "racesPageLink",
+          page.heroFields,
         ),
       revalidate,
     ),
