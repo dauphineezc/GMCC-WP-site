@@ -15,7 +15,7 @@ export function getSiteBaseUrl(): string {
   const vercel = process.env.VERCEL_URL?.trim();
   if (vercel) return `https://${vercel.replace(/\/$/, "")}`;
 
-  return "https://greatermidland.org";
+  return "https://www.greatermidland.org";
 }
 
 export function toAbsoluteUrl(path: string): string {

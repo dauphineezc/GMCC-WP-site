@@ -1,6 +1,12 @@
 // lib/nav/getIconPath.ts
 import type { NavItem } from "@/lib/nav/tree";
 
+/** Always-visible utility menu icons in the site header. */
+export const UTILITY_NAV_ICON_PATHS = [
+  "/languageIcon.png",
+  "/accessibilityOptionsIcon.png",
+] as const;
+
 /**
  * Converts a nav item label to its corresponding icon path.
  * E.g., "Our Purpose" -> "/primaryNavIcons/OurPurposeIcon.png"

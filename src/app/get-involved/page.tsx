@@ -6,6 +6,7 @@ import { PAGE_HERO_FIELDS_GRAPHQL, resolvePhotoWaveHeaderProps } from "@/lib/pag
 import PhotoWaveHeader from "@/components/photoWaveHeader";
 import { WP_MEDIA_IMAGE_FIELDS } from "@/lib/mediaFocalPoint";
 
+
 const GET_INVOLVED_PAGE_QUERY = /* GraphQL */ `
 query GetInvolvedPage($uri: ID!) {
   page(id: $uri, idType: URI) {
@@ -23,6 +24,30 @@ query GetInvolvedPage($uri: ID!) {
           title
         }
       }
+
+      displayCampaign
+      campaign {
+          nodes{
+            ... on Campaign {
+              id
+              title
+              uri
+              featuredImage {
+                node { ${WP_MEDIA_IMAGE_FIELDS} }
+              }
+              campaignFields {
+                headline
+                body
+                primaryCta { primaryCtaLabel primaryCtaUrl }
+                secondaryCta { secondaryCtaLabel secondaryCtaUrl }
+                backgroundColor
+                textColor
+                primaryCtaButtonColor
+                secondaryCtaButtonColor
+              }
+            }
+          }
+        }
 
       volunteerGroup {
         volunteerCardSummary
@@ -54,6 +79,7 @@ query GetInvolvedPage($uri: ID!) {
             mediaDetails { width height }
           }
         }
+        donationFormLink
       }
 
       sponsorGroup {
@@ -102,6 +128,24 @@ type GetInvolvedFields = {
   } | null;
   impactBlurb?: string | null;
   seeImpactButton?: WpMediaFieldInput | null;
+  displayCampaign?: boolean | null;
+  campaign?: {
+    nodes?: Array<{
+      title?: string | null;
+      uri?: string | null;
+      featuredImage?: MaybeImage;
+      campaignFields?: {
+        headline?: string | null;
+        body?: string | null;
+        primaryCta?: { primaryCtaLabel?: string | null; primaryCtaUrl?: string | null } | null;
+        secondaryCta?: { secondaryCtaLabel?: string | null; secondaryCtaUrl?: string | null } | null;
+        backgroundColor?: string | null;
+        textColor?: string | null;
+        primaryCtaButtonColor?: string | null;
+        secondaryCtaButtonColor?: string | null;
+      } | null;
+    } | null> | null;
+  } | null;
 
   volunteerGroup?: {
     volunteerCardSummary?: string | null;
@@ -119,6 +163,7 @@ type GetInvolvedFields = {
     physicalDonationList?: string | null;
     wishlistLink?: string | null;
     donationImage?: MaybeImage;
+    donationFormLink?: string | null;
   } | null;
 
   sponsorGroup?: {
@@ -157,6 +202,7 @@ export default async function GetInvolvedPage() {
     ? {
         ...raw,
         seeImpactButton: fileDocLink(raw.seeImpactButton ?? null),
+        campaign: raw.campaign?.nodes?.[0] ?? null,
         sponsorGroup: raw.sponsorGroup
           ? { ...raw.sponsorGroup, sponsorApplication: fileDocLink(raw.sponsorGroup.sponsorApplication ?? null) }
           : null,
@@ -168,8 +214,7 @@ export default async function GetInvolvedPage() {
         <PhotoWaveHeader
           title={heroProps.title}
           subheader={heroProps.subheader ?? null}
-          imageUrl={heroProps.imageUrl ?? null}
-          imagePosition={heroProps.imagePosition}
+          images={heroProps.images}
           ctas={heroProps.ctas}
         />
         <GetInvolvedClient fields={fields} />

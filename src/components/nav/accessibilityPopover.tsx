@@ -73,7 +73,15 @@ export default function AccessibilityPopover({
         aria-expanded={open}
         aria-label="Accessibility Options"
       >
-        <Image src="/accessibilityOptionsIcon.png" alt="" width={22} height={22} className="w-5 h-5 object-contain" />
+        <Image
+          src="/accessibilityOptionsIcon.png"
+          alt=""
+          width={22}
+          height={22}
+          unoptimized
+          priority
+          className="w-5 h-5 object-contain"
+        />
       </button>
 
       {open && (

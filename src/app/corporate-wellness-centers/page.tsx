@@ -144,7 +144,7 @@ export default async function CorporateWellnessCentersPage() {
 
   return (
     <main>
-      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}/>
+      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} images={hero.images}/>
 
       <section className="page-section stack-6">
         {centersHeader ? <h2 className="h2 text-center">{centersHeader}</h2> : null}

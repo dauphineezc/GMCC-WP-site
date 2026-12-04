@@ -531,7 +531,7 @@ export default async function VisitPage() {
       <PhotoWaveHeader
         title={hero.title}
         subheader={hero.subheader}
-        imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}
+        images={hero.images}
         ctas={hero.ctas}
         waveFillClassName="text-gmcc-navy"
         waveEdgeClassName="bg-gmcc-navy"

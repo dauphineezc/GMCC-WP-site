@@ -224,8 +224,7 @@ export default async function InsuranceBasedMembershipsPage() {
       <PhotoWaveHeader
         title={heroProps.title}
         subheader={heroProps.subheader ?? null}
-        imageUrl={heroProps.imageUrl ?? null}
-        imagePosition={heroProps.imagePosition}
+        images={heroProps.images}
         ctas={heroProps.ctas}
       />
 

@@ -6,6 +6,8 @@ import NavyWaveSection from "@/components/navyWaveSection";
 import { mediaFocalPositionCss, type MediaFocalPointFields } from "@/lib/mediaFocalPoint";
 import { handleSamePageHashClick } from "@/lib/samePageHashClick";
 import WysiwygText from "@/components/wysiwygText";
+import SimpleCampaign from "@/components/simpleCampaign";
+
 
 const GIVE_GREATER_FORM_URL = "https://www.zeffy.com/donation-form/give-greater";
 const OVERLAY_Z_CLASS = "z-[300]";
@@ -53,6 +55,23 @@ export type GetInvolvedClientFields = {
   impactBlurb?: string | null;
   seeImpactButton?: DocLink | null;
 
+  displayCampaign?: boolean | null;
+  campaign?: {
+    title?: string | null;
+    uri?: string | null;
+    featuredImage?: MaybeImage;
+    campaignFields?: {
+      headline?: string | null;
+      body?: string | null;
+      primaryCta?: { primaryCtaLabel?: string | null; primaryCtaUrl?: string | null } | null;
+      secondaryCta?: { secondaryCtaLabel?: string | null; secondaryCtaUrl?: string | null } | null;
+      backgroundColor?: string | null;
+      textColor?: string | null;
+      primaryCtaButtonColor?: string | null;
+      secondaryCtaButtonColor?: string | null;
+    } | null;
+  } | null;
+
   volunteerGroup?: {
     volunteerCardSummary?: string | null;
     volunteerCardIcon?: MaybeImage;
@@ -69,6 +88,7 @@ export type GetInvolvedClientFields = {
     physicalDonationList?: string | null;
     wishlistLink?: string | null;
     donationImage?: MaybeImage;
+    donationFormLink?: string | null;
   } | null;
 
   sponsorGroup?: {
@@ -114,7 +134,7 @@ function TextBlock({ text }: { text?: string | null }) {
   return <p className="body whitespace-pre-line">{text}</p>;
 }
 
-function PaymentMethodsLightbox() {
+function PaymentMethodsLightbox({ donationFormUrl }: { donationFormUrl?: string | null }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -207,12 +227,12 @@ function PaymentMethodsLightbox() {
               <p className="body text-sm text-neutral-700 border-t border-neutral-200 pt-2 italic">
                 Apple Pay and Google Pay are available on the{" "}
                 <a
-                  href={GIVE_GREATER_FORM_URL}
+                  href={donationFormUrl ?? GIVE_GREATER_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="link"
                 >
-                  Give Greater Donation Form
+                  Donation Form
                 </a>
                 .
               </p>
@@ -322,10 +342,16 @@ export default function GetInvolvedClient({ fields }: { fields: GetInvolvedClien
         </div>
         ) : null}
       </div>
-
-      {/* DONATE */}
       </section>
 
+      {/* PROMOTIONAL CAMPAIGN */}
+      {fields?.displayCampaign && fields?.campaign ? (
+        <div className="pt-[1.5rem] pb-[1.5rem]">
+          <SimpleCampaign campaign={fields.campaign} />
+        </div>
+      ) : null}
+
+      {/* DONATE */}
       <section id="donate" className="page-section stack-6 scroll-mt-24">
         <h2 className="h2 mb-2">Donate</h2>
         <div className="grid gap-16 md:grid-cols-2 items-start pt-4">
@@ -362,12 +388,12 @@ export default function GetInvolvedClient({ fields }: { fields: GetInvolvedClien
           {/* RIGHT COLUMN */}
           <div className="flex h-full w-full flex-col gap-3">
             <div className="flex justify-end">
-              <PaymentMethodsLightbox />
+              <PaymentMethodsLightbox donationFormUrl={donate?.donationFormLink} />
             </div>
             <div className="relative min-h-[480px] flex-1 overflow-hidden">
               <iframe
                 title="Donation form powered by Zeffy"
-                src="https://www.zeffy.com/embed/donation-form/give-greater"
+                src={donate?.donationFormLink ?? "https://www.zeffy.com/embed/donation-form/give-greater"}
                 allow="payment"
                 className="absolute inset-0 h-full w-full border-0"
               />

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Accordion from "@/components/accordion";
 import PhotoWaveHeader from "@/components/photoWaveHeader";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
 import NavyWaveSection from "@/components/navyWaveSection";
 import type { RoomData, PartyPackageData, PlanAnEventFields } from "./planAnEventFields";
 import { acfGalleryPhotoNodes } from "@/lib/wp";
@@ -16,7 +17,10 @@ import { handleSamePageHashClick } from "@/lib/samePageHashClick";
 type HeroProps = {
   title: string;
   subheader?: string | null;
+  images?: HeroImageSlide[];
+  /** @deprecated Use `images` — kept so the server→client serialization boundary stays backward-compatible. */
   imageUrl?: string | null;
+  /** @deprecated Use `images` */
   imagePosition?: string | null;
   primaryCta?: { label: string; url: string; variant?: "primary" | "secondary" } | null;
   secondaryCta?: { label: string; url: string; variant?: "primary" | "secondary" } | null;
@@ -785,8 +789,7 @@ export default function PlanAnEventClient({ heroProps, fields, rooms, partyPacka
       <PhotoWaveHeader
         title={heroProps.title}
         subheader={heroProps.subheader}
-        imageUrl={heroProps.imageUrl}
-        imagePosition={heroProps.imagePosition}
+        images={heroProps.images}
         ctas={heroSecondaryCtas?.length ? heroSecondaryCtas : undefined}
         childrenBeforeCtas
       >

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Accordion from "@/components/accordion";
 import CentersBadgesOneLine from "@/components/centersBadgesOneLine";
 import { PersonalTrainingDirectoryHeader } from "@/components/programs/directory-sections/personalTrainingDirectoryHeader";
-import PhotoWaveHeader from "@/components/photoWaveHeader";
+import PhotoWaveHeader, { type HeroImageSlide } from "@/components/photoWaveHeader";
 import NavyWaveSection from "@/components/navyWaveSection";
 import FeaturedTestimonialsCarousel from "@/components/featuredTestimonialsCarousel";
 import type { NormalizedTestimonial } from "@/components/testimonials";
@@ -17,6 +17,9 @@ type LessonsDirectoryProps = {
   hero: {
     title: string;
     subheader?: string | null;
+    /** Preferred: one or more hero slides (carousel when more than one). */
+    images?: HeroImageSlide[];
+    /** Legacy single image; used only when `images` is empty. */
     imageUrl?: string | null;
     imagePosition?: string | null;
   };
@@ -53,6 +56,7 @@ function ProgramOptionCard({ program }: { program: WPProgram }) {
   return (
     <a
       href={`/programs/${program.slug}`}
+      title={program.title ?? undefined}
       className="group card card-hover card-link flex flex-col overflow-hidden"
     >
       <div className="card-bleed relative aspect-[16/9] bg-neutral-100">
@@ -127,7 +131,13 @@ export default function LessonsDirectory({
 }: LessonsDirectoryProps) {
   return (
     <main className="overflow-x-clip">
-      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}/>
+      <PhotoWaveHeader
+        title={hero.title}
+        subheader={hero.subheader}
+        images={hero.images}
+        imageUrl={hero.imageUrl}
+        imagePosition={hero.imagePosition}
+      />
 
       <section className="page-section">
         <h2 className="h2 text-gmcc-navy">{bodyHeader}</h2>

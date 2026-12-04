@@ -107,7 +107,7 @@ export default async function AccessibilityPage() {
 
   return (
     <main>
-      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}/>
+      <PhotoWaveHeader title={hero.title} subheader={hero.subheader} images={hero.images}/>
 
       <section className="page-section stack-4 text-center">
         <h2 className="h2">{accessibilityStatementHeader}</h2>

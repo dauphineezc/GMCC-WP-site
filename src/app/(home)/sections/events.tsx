@@ -34,6 +34,7 @@ export default function EventsSection({ events }: { events?: HomeEventCard[] | n
               href={event.uri || "/events"}
               className="group block min-w-0"
               aria-label={event.title || "View event"}
+              title={event.title || "View event"}
             >
               <div className="relative overflow-visible pr-3 pl-3 pt-3 sm:p-0">
                 <div className="overflow-hidden rounded-2xl bg-gmcc-navy">

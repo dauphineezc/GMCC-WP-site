@@ -22,7 +22,7 @@ import {
 import { getBodyParts } from "@/components/centerCampaignModule";
 import SimpleCampaign from "@/components/simpleCampaign";
 import PhotoWaveHeader from "@/components/photoWaveHeader";
-import type { HeroCta } from "@/components/photoWaveHeader";
+import type { HeroCta, HeroImageSlide } from "@/components/photoWaveHeader";
 import NavyWaveSection from "@/components/navyWaveSection";
 import { computeMembershipPricingSavings } from "@/lib/membershipPricingSavings";
 import JotFormLightboxButton from "@/components/jotFormLightboxButton";
@@ -161,8 +161,7 @@ type Props = {
   amenities: SerializedAmenity[];
   heroTitle: string;
   heroSubheader?: string;
-  heroImageUrl?: string;
-  heroImagePosition?: string;
+  heroImages?: HeroImageSlide[];
   /** From WP heroFields primary + secondary CTAs */
   heroCtas?: HeroCta[] | null;
 };
@@ -176,8 +175,7 @@ export default function ExploreMembershipsClient({
   amenities,
   heroTitle,
   heroSubheader,
-  heroImageUrl,
-  heroImagePosition,
+  heroImages,
   heroCtas,
 }: Props) {
   const searchParams = useAppSearchParams();
@@ -351,9 +349,11 @@ export default function ExploreMembershipsClient({
       const title = m.title.toLowerCase();
       if (isActivityPassTitle(m.title)) return false;
 
+      const isAllAccessVariant = title.includes("all access") || title.includes("greater midland");
+
       if (isCommunity) {
         return (
-          (title.includes("center") || title.includes("all access")) &&
+          (title.includes("center") || isAllAccessVariant) &&
           !title.includes("north") &&
           !title.includes("coleman") &&
           !title.includes("tennis") &&
@@ -361,7 +361,7 @@ export default function ExploreMembershipsClient({
         );
       }
       const centerKeyword = centerLower.split(" ")[0];
-      return title.includes(centerKeyword) || title.includes("all access");
+      return title.includes(centerKeyword) || isAllAccessVariant;
     });
 
     const groupMap = new Map<string, Membership[]>();
@@ -431,8 +431,7 @@ export default function ExploreMembershipsClient({
       <PhotoWaveHeader
         title={heroTitle}
         subheader={heroSubheader}
-        imageUrl={heroImageUrl}
-        imagePosition={heroImagePosition}
+        images={heroImages}
         ctas={headerCtas}
       >
         {fields.quizCta ? (
@@ -811,12 +810,13 @@ export default function ExploreMembershipsClient({
 const VISIBLE_BENEFITS = 5;
 
 function isAllAccessTier(tierName: string): boolean {
-  return tierName.toLowerCase().includes("all access");
+  const lower = tierName.toLowerCase();
+  return lower.includes("all access") || lower.includes("greater midland");
 }
 
 function getMembershipTierSortOrder(tierName: string): number {
   const lower = tierName.toLowerCase();
-  if (lower.includes("all access")) return 2;
+  if (lower.includes("all access") || lower.includes("greater midland")) return 2;
   if (lower.includes("center plus")) return 1;
   if (lower.includes("center")) return 0;
   return 99;

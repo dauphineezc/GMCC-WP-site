@@ -125,6 +125,9 @@ const nextConfig: NextConfig = {
   // Disables streaming metadata so <title> is always in the initial <head>.
   // Otherwise on-demand renders append it after the body and the tab shows the URL until then.
   htmlLimitedBots: /.*/,
+  // Seconds allowed per static page attempt (default 60). WPGraphQL can answer 504 with
+  // `Retry-After: 120`, which wpFetch honors; the default would time the page out mid-wait.
+  staticPageGenerationTimeout: 180,
   images: {
     remotePatterns: [
       {

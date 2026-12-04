@@ -8,8 +8,15 @@ import {
   normalizeDropInCareFields,
   type DropInCareFields,
 } from "@/lib/dropInCareFields";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
 import { asWysiwyg } from "@/lib/acf";
 import { mediaFocalPositionCss, WP_MEDIA_IMAGE_FIELDS } from "@/lib/mediaFocalPoint";
+import {
+  DIRECTORY_HERO_IMAGE_GRAPHQL,
+  PAGE_HERO_IMAGES_GRAPHQL,
+  resolveDirectoryHeroImage,
+  resolveHeroFieldsImages,
+} from "@/lib/pageHeroFields";
 import { LESSONS_TRAINERS_GQL } from "@/lib/programs/lessonsDirectory";
 import { WP_CACHE_TAGS } from "@/lib/revalidate";
 import { wpFetch } from "@/lib/wp";
@@ -52,6 +59,16 @@ const DIRECTORY_HEADER_FIELDS = `
 `;
 
 /**
+ * Flat directory field groups also carry their own `hero_image`. Don't use this
+ * for camps / early childhood: their header lives in a nested group and the hero
+ * comes from the page's `heroFields` instead.
+ */
+const DIRECTORY_HEADER_FIELDS_WITH_HERO = `
+  ${DIRECTORY_HEADER_FIELDS}
+  ${DIRECTORY_HERO_IMAGE_GRAPHQL}
+`;
+
+/**
  * Personal training / private lessons ACF groups use bodyHeader (not header)
  * and the shared trainers relationship — not the generic directory header shape.
  */
@@ -65,10 +82,11 @@ const LESSONS_DIRECTORY_HEADER_FIELDS = `
 const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
   query ProgramsDirectoryHeaders {
     aquatics: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.aquatics}" }, first: 1) {
-      nodes { aquaticsDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { aquaticsDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     camps: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.camps}" }, first: 1) {
       nodes {
+        ${PAGE_HERO_IMAGES_GRAPHQL}
         campsDirectoryPageFields {
           programDirectoryPageHeader {
             ${DIRECTORY_HEADER_FIELDS}
@@ -80,6 +98,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     }
     earlyChildhood: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.earlyChildhood}" }, first: 1) {
       nodes {
+        ${PAGE_HERO_IMAGES_GRAPHQL}
         earlyChildhoodPageFields {
           programDirectoryPageHeader {
             ${DIRECTORY_HEADER_FIELDS}
@@ -91,15 +110,15 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
       }
     }
     groupFitnessPrimary: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.groupFitnessPrimary}" }, first: 1) {
-      nodes { groupFitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { groupFitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     groupFitnessAlt: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.groupFitnessAlt}" }, first: 1) {
-      nodes { groupFitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { groupFitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     middleSchoolAthletics: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.middleSchoolAthletics}" }, first: 1) {
       nodes {
         middleSchoolAthleticsDirectoryPageFields {
-          ${DIRECTORY_HEADER_FIELDS}
+          ${DIRECTORY_HEADER_FIELDS_WITH_HERO}
           sponsors {
             nodes {
               ... on Sponsor {
@@ -117,6 +136,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     }
     personalTraining: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.personalTraining}" }, first: 1) {
       nodes {
+        ${PAGE_HERO_IMAGES_GRAPHQL}
         personalTrainingDirectoryPageFields {
           ${LESSONS_DIRECTORY_HEADER_FIELDS}
         }
@@ -124,6 +144,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     }
     privateLessons: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.privateLessons}" }, first: 1) {
       nodes {
+        ${PAGE_HERO_IMAGES_GRAPHQL}
         privateLessonsDirectoryPageFields {
           ${LESSONS_DIRECTORY_HEADER_FIELDS}
         }
@@ -132,7 +153,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     silversneakersPrimary: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.silversneakersPrimary}" }, first: 1) {
       nodes {
         silversneakersDirectoryPageFields {
-          ${DIRECTORY_HEADER_FIELDS}
+          ${DIRECTORY_HEADER_FIELDS_WITH_HERO}
           redirectLabel
           redirectUrl
         }
@@ -141,7 +162,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     silversneakersAlt: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.silversneakersAlt}" }, first: 1) {
       nodes {
         silversneakersDirectoryPageFields {
-          ${DIRECTORY_HEADER_FIELDS}
+          ${DIRECTORY_HEADER_FIELDS_WITH_HERO}
           redirectLabel
           redirectUrl
         }
@@ -150,7 +171,7 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     renewActivePrimary: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.renewActivePrimary}" }, first: 1) {
       nodes {
         renewActiveDirectoryPageFields {
-          ${DIRECTORY_HEADER_FIELDS}
+          ${DIRECTORY_HEADER_FIELDS_WITH_HERO}
           redirectLabel
           redirectUrl
         }
@@ -159,23 +180,23 @@ const PROGRAMS_DIRECTORY_HEADERS_QUERY = /* GraphQL */ `
     renewActiveAlt: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.renewActiveAlt}" }, first: 1) {
       nodes {
         renewActiveDirectoryPageFields {
-          ${DIRECTORY_HEADER_FIELDS}
+          ${DIRECTORY_HEADER_FIELDS_WITH_HERO}
           redirectLabel
           redirectUrl
         }
       }
     }
     community: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.community}" }, first: 1) {
-      nodes { communityDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { communityDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     fitness: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.fitness}" }, first: 1) {
-      nodes { fitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { fitnessDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     sportsAndRecreationPrimary: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.sportsAndRecreationPrimary}" }, first: 1) {
-      nodes { sportsAndRecreationDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { sportsAndRecreationDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
     sportsAndRecreationAlt: pages(where: { name: "${PROGRAMS_DIRECTORY_PAGE_SLUGS.sportsAndRecreationAlt}" }, first: 1) {
-      nodes { sportsAndRecreationDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS} } }
+      nodes { sportsAndRecreationDirectoryPageFields { ${DIRECTORY_HEADER_FIELDS_WITH_HERO} } }
     }
   }
 `;
@@ -223,7 +244,11 @@ function hasDirectoryHeaderContent(field?: any) {
     .toString()
     .trim();
 
-  return Boolean(header || body || hasAttachment || hasSponsors || hasTrainers || hasRedirect);
+  const hasHeroImage = Boolean(field?.heroImage?.node?.sourceUrl);
+
+  return Boolean(
+    header || body || hasAttachment || hasSponsors || hasTrainers || hasRedirect || hasHeroImage,
+  );
 }
 
 function mapProgramDirectoryPageHeader(
@@ -242,8 +267,13 @@ function mapProgramDirectoryPageHeader(
 function normalizeDirectoryHeaderData(
   field?: any,
   trainerConnectionKey: "trainers" | "tennisInstructors" = "trainers",
+  /** Pre-resolved slides (e.g. from the source page's heroFields); wins over `field.heroImage`. */
+  heroSlidesOverride?: HeroImageSlide[],
 ): DirectoryHeaderData | undefined {
   if (!field) return undefined;
+  const heroSlides = heroSlidesOverride?.length
+    ? heroSlidesOverride
+    : resolveDirectoryHeroImage(field.heroImage);
   const normalizeAttachment = (att: any) => {
     if (!att) return undefined;
     return {
@@ -310,6 +340,7 @@ function normalizeDirectoryHeaderData(
     trainers: trainers.length ? trainers : null,
     redirectLabel: field.redirectLabel ?? null,
     redirectUrl: field.redirectUrl ?? null,
+    heroImages: heroSlides.length ? heroSlides : null,
   };
 }
 
@@ -335,13 +366,13 @@ export async function fetchProgramsDirectoryHeaders(
 ): Promise<ProgramsPageACF> {
   const data = await wpFetch<{
     aquatics?: PagesNodes<{ aquaticsDirectoryPageFields?: any }>;
-    camps?: PagesNodes<{ campsDirectoryPageFields?: any }>;
-    earlyChildhood?: PagesNodes<{ earlyChildhoodPageFields?: any }>;
+    camps?: PagesNodes<{ heroFields?: any; campsDirectoryPageFields?: any }>;
+    earlyChildhood?: PagesNodes<{ heroFields?: any; earlyChildhoodPageFields?: any }>;
     groupFitnessPrimary?: PagesNodes<{ groupFitnessDirectoryPageFields?: any }>;
     groupFitnessAlt?: PagesNodes<{ groupFitnessDirectoryPageFields?: any }>;
     middleSchoolAthletics?: PagesNodes<{ middleSchoolAthleticsDirectoryPageFields?: any }>;
-    personalTraining?: PagesNodes<{ personalTrainingDirectoryPageFields?: any }>;
-    privateLessons?: PagesNodes<{ privateLessonsDirectoryPageFields?: any }>;
+    personalTraining?: PagesNodes<{ heroFields?: any; personalTrainingDirectoryPageFields?: any }>;
+    privateLessons?: PagesNodes<{ heroFields?: any; privateLessonsDirectoryPageFields?: any }>;
     silversneakersPrimary?: PagesNodes<{ silversneakersDirectoryPageFields?: any }>;
     silversneakersAlt?: PagesNodes<{ silversneakersDirectoryPageFields?: any }>;
     renewActivePrimary?: PagesNodes<{ renewActiveDirectoryPageFields?: any }>;
@@ -360,7 +391,9 @@ export async function fetchProgramsDirectoryHeaders(
     firstNode(data?.camps)?.campsDirectoryPageFields?.programDirectoryPageHeader,
     { label: "campsPageLinkLabel", url: "campsPageLink" },
   );
+  const campsHeroSlides = resolveHeroFieldsImages(firstNode(data?.camps)?.heroFields);
   const eceNode = firstNode(data?.earlyChildhood)?.earlyChildhoodPageFields;
+  const eceHeroSlides = resolveHeroFieldsImages(firstNode(data?.earlyChildhood)?.heroFields);
   const childcareMapped = mapProgramDirectoryPageHeader(eceNode?.programDirectoryPageHeader, {
     label: "ecePageLinkLabel",
     url: "ecePageLink",
@@ -400,8 +433,12 @@ export async function fetchProgramsDirectoryHeaders(
 
   return {
     aquaticsDirectoryPageFields: normalizeDirectoryHeaderData(aquaticsRaw),
-    campsDirectoryPageFields: normalizeDirectoryHeaderData(campsMapped),
-    childcareDirectoryPageFields: normalizeDirectoryHeaderData(childcareMapped),
+    campsDirectoryPageFields: normalizeDirectoryHeaderData(campsMapped, "trainers", campsHeroSlides),
+    childcareDirectoryPageFields: normalizeDirectoryHeaderData(
+      childcareMapped,
+      "trainers",
+      eceHeroSlides,
+    ),
     groupFitnessDirectoryPageFields: normalizeGroupFitnessDirectoryData(
       groupFitnessRaw,
       eceNode ?? null,
@@ -412,10 +449,13 @@ export async function fetchProgramsDirectoryHeaders(
     personalTrainingDirectoryPageFields: normalizeDirectoryHeaderData(
       firstNode(data?.personalTraining)?.personalTrainingDirectoryPageFields,
       "trainers",
+      // These pages already have their own Hero Fields; reuse that image.
+      resolveHeroFieldsImages(firstNode(data?.personalTraining)?.heroFields),
     ),
     tennisLessonsDirectoryPageFields: normalizeDirectoryHeaderData(
       firstNode(data?.privateLessons)?.privateLessonsDirectoryPageFields,
       "trainers",
+      resolveHeroFieldsImages(firstNode(data?.privateLessons)?.heroFields),
     ),
     silversneakersDirectoryPageFields: normalizeDirectoryHeaderData(silversneakersRaw),
     renewActiveDirectoryPageFields: normalizeDirectoryHeaderData(renewActiveRaw),

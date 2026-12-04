@@ -1,4 +1,5 @@
 import type { PhotoWaveHeaderFields, HeroCta, HeroFieldsCtaRaw } from "@/components/photoWaveHeader";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
 import { WP_MEDIA_IMAGE_FIELDS, mediaFocalPositionCss } from "@/lib/mediaFocalPoint";
 import { WP_CACHE_TAGS } from "@/lib/revalidate";
 import { resolveWpMediaUrl, wpFetch } from "@/lib/wp";
@@ -15,9 +16,11 @@ export const PAGE_HERO_FIELDS_GRAPHQL = `
   heroFields {
     heroHeader
     heroSubheader
-    heroImage {
-      node {
-        ${WP_MEDIA_IMAGE_FIELDS}
+    heroImages {
+      heroImage {
+        node {
+          ${WP_MEDIA_IMAGE_FIELDS}
+        }
       }
     }
     heroPrimaryCta {
@@ -30,6 +33,65 @@ export const PAGE_HERO_FIELDS_GRAPHQL = `
     }
   }
 `;
+
+/**
+ * Image-only slice of a page's `heroFields`, for directory headers that borrow
+ * their hero background from the page they live on (camps, early childhood, races…).
+ */
+export const PAGE_HERO_IMAGES_GRAPHQL = `
+  heroFields {
+    heroImages {
+      heroImage {
+        node {
+          ${WP_MEDIA_IMAGE_FIELDS}
+        }
+      }
+    }
+  }
+`;
+
+/**
+ * Single ACF image field named `hero_image` (WPGraphQL: `heroImage`) added to
+ * directory header field groups.
+ */
+export const DIRECTORY_HERO_IMAGE_GRAPHQL = `
+  heroImage {
+    node {
+      ${WP_MEDIA_IMAGE_FIELDS}
+    }
+  }
+`;
+
+type HeroImageNodeLike = NonNullable<
+  NonNullable<NonNullable<PhotoWaveHeaderFields["heroImage"]>["node"]>
+>;
+
+function heroNodeToSlides(node: HeroImageNodeLike | null | undefined): HeroImageSlide[] {
+  const url = resolveWpMediaUrl(node?.sourceUrl ?? node?.mediaItemUrl ?? undefined);
+  if (!url) return [];
+  return [{ url, position: mediaFocalPositionCss(node) }];
+}
+
+/** Slides from a directory field group's single `heroImage` ACF image field. */
+export function resolveDirectoryHeroImage(
+  heroImage: { node?: HeroImageNodeLike | null } | null | undefined,
+): HeroImageSlide[] {
+  return heroNodeToSlides(heroImage?.node);
+}
+
+/** Slides from a page's `heroFields` (`heroImages` repeater, or legacy `heroImage`). */
+export function resolveHeroFieldsImages(
+  fields: PhotoWaveHeaderFields | null | undefined,
+): HeroImageSlide[] {
+  const repeaterRows = fields?.heroImages;
+  const rows =
+    repeaterRows && repeaterRows.length > 0
+      ? repeaterRows
+      : fields?.heroImage
+        ? [{ heroImage: fields.heroImage }]
+        : [];
+  return rows.flatMap((row) => heroNodeToSlides(row?.heroImage?.node));
+}
 
 export type WpPageWithHeroFields = {
   id?: string | null;
@@ -170,14 +232,19 @@ export function resolvePhotoWaveHeaderProps(
   const primaryCta = resolveHeroCta(fields?.heroPrimaryCta ?? fields?.primaryCta, "primary");
   const secondaryCta = resolveHeroCta(fields?.heroSecondaryCta ?? fields?.secondaryCta, "secondary");
   const ctas = [primaryCta, secondaryCta].filter((c): c is HeroCta => c != null);
-  const heroImg = fields?.heroImage?.node;
-  const rawHeroImg = heroImg?.sourceUrl ?? heroImg?.mediaItemUrl ?? undefined;
-  const imagePosition = mediaFocalPositionCss(heroImg);
+
+  // Build slides from heroImages repeater, falling back to legacy heroImage.
+  const images: HeroImageSlide[] = resolveHeroFieldsImages(fields);
+
+  // Keep legacy single-image props for callers that have not yet migrated to `images`.
+  const firstImage = images[0];
+
   return {
     title,
     subheader: subRaw ? subRaw : undefined,
-    imageUrl: resolveWpMediaUrl(rawHeroImg) ?? undefined,
-    imagePosition,
+    images,
+    imageUrl: firstImage?.url ?? undefined,
+    imagePosition: firstImage?.position ?? undefined,
     primaryCta,
     secondaryCta,
     ctas: ctas.length > 0 ? ctas : undefined,

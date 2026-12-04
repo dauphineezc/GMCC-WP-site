@@ -334,7 +334,7 @@ export default async function TournamentsPage() {
       <PhotoWaveHeader
         title={hero.title}
         subheader={hero.subheader}
-        imageUrl={hero.imageUrl} imagePosition={hero.imagePosition}
+        images={hero.images}
         ctas={heroCtas.length ? heroCtas : undefined}
       />
 
@@ -479,7 +479,7 @@ export default async function TournamentsPage() {
                   </div>
 
                   {/* Stretched link covers the full card; Register sits above it via z-10 */}
-                  <a href={eventHref} aria-label={tournament.title} className="card-stretched-link" />
+                  <a href={eventHref} aria-label={tournament.title} title={tournament.title} className="card-stretched-link" />
                 </div>
               );
             })}

@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import HashAwareLink from "@/components/hashAwareLink";
 import { WAVE_BLEED_CLIP_CLASS, WAVE_SVG_BLEED_CLASS, WaveEdgeBar } from "@/components/waveSeam";
 import type { MediaFocalPointFields } from "@/lib/mediaFocalPoint";
+import HeroImageBackground from "@/components/heroImageBackground";
+import type { HeroImageSlide } from "@/components/heroImageBackground";
+
+export type { HeroImageSlide };
 
 /** Raw CTA from WP / ACF (string link or WPGraphQL link object). */
 export type HeroFieldsCtaRaw = {
@@ -11,6 +15,17 @@ export type HeroFieldsCtaRaw = {
   cta?: string | null | { url?: string | null; uri?: string | null };
   url?: string | null;
   uri?: string | null;
+};
+
+/** Shape of a single hero image row in the heroImages repeater. */
+type HeroImageRow = {
+  heroImage?: {
+    node?: ({
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } & MediaFocalPointFields) | null;
+  } | null;
 };
 
 export type PhotoWaveHeaderFields = {
@@ -24,6 +39,16 @@ export type PhotoWaveHeaderFields = {
   subheader?: string | null;
   primaryCta?: HeroFieldsCtaRaw | null;
   secondaryCta?: HeroFieldsCtaRaw | null;
+  /**
+   * New repeater field: one or more hero images.
+   * When multiple images are present, PhotoWaveHeader renders a crossfading carousel.
+   * When reduced motion is preferred, only the first image is shown.
+   */
+  heroImages?: Array<HeroImageRow | null> | null;
+  /**
+   * Legacy single-image field — kept for backward compatibility with existing
+   * WP field groups that have not yet migrated to heroImages.
+   */
   heroImage?: {
     node?: ({
       sourceUrl?: string | null;
@@ -44,8 +69,22 @@ type PhotoWaveHeaderProps = {
   /** Resolved display title (ACF header, or page title, or default) */
   title: string;
   subheader?: string | null;
+  /**
+   * Preferred: array of hero image slides for carousel support.
+   * When multiple slides are provided, the component crossfades between them
+   * on a timer (unless the user has reduced-motion enabled, in which case only
+   * the first slide is shown).
+   */
+  images?: HeroImageSlide[];
+  /**
+   * Compat: single image URL — used when `images` is not provided.
+   * @deprecated Prefer `images` for new code.
+   */
   imageUrl?: string | null;
-  /** CSS background-position from WP focal point, e.g. `"69.2% 38.7%"` */
+  /**
+   * Compat: CSS background-position for the single `imageUrl`.
+   * @deprecated Prefer `images[n].position` for new code.
+   */
   imagePosition?: string | null;
   /** Optional CTA buttons rendered below the subheader */
   ctas?: HeroCta[];
@@ -64,12 +103,20 @@ type PhotoWaveHeaderProps = {
 };
 
 /**
- * Shared hero layout for directory pages — background image, navy gradient, bottom wave.
- * GraphQL: resolve the WP page with `page(id: $pageUri, idType: URI)` — try `pageUriCandidatesForSlug()` in `src/lib/pageHeroFields.ts`.
+ * Shared hero layout for directory pages — background image (or carousel),
+ * navy gradient overlay, bottom wave.
+ *
+ * Pass `images` for carousel support (multiple slides crossfade every 6 s;
+ * single slide renders statically). Falls back to legacy `imageUrl` /
+ * `imagePosition` props when `images` is not supplied.
+ *
+ * GraphQL: resolve the WP page with `page(id: $pageUri, idType: URI)` — try
+ * `pageUriCandidatesForSlug()` in `src/lib/pageHeroFields.ts`.
  */
 export default function PhotoWaveHeader({
   title,
   subheader,
+  images,
   imageUrl,
   imagePosition,
   ctas,
@@ -80,24 +127,22 @@ export default function PhotoWaveHeader({
   waveFillClassName = "text-white",
   waveEdgeClassName = "bg-white",
 }: PhotoWaveHeaderProps) {
+  // Resolve slides: prefer `images` prop; fall back to legacy `imageUrl`.
+  const slides: HeroImageSlide[] =
+    images && images.length > 0
+      ? images
+      : imageUrl
+        ? [{ url: imageUrl, position: imagePosition }]
+        : [];
+
   return (
     <section
       className={`relative z-10 py-6 ${flushBottom ? "mb-0" : "mb-8"} ${minHeight ? "md:min-h-[max(400px,70dvh)]" : ""}`}
     >
       {/* Clip media/gradients only — wave hangs below to seal mobile seams */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute inset-0"
-          style={
-            imageUrl
-              ? {
-                  backgroundImage: `url(${imageUrl})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: imagePosition?.trim() || "center",
-                }
-              : undefined
-          }
-        />
+        {/* Background image(s) — static or carousel */}
+        <HeroImageBackground images={slides} />
 
         {/* Mobile gradient — covers more of the header */}
         <div

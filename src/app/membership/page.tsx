@@ -441,8 +441,7 @@ export default async function ExploreMembershipsPage() {
         amenities={serializedAmenities}
         heroTitle={hero.title}
         heroSubheader={hero.subheader}
-        heroImageUrl={hero.imageUrl}
-        heroImagePosition={hero.imagePosition}
+        heroImages={hero.images}
         heroCtas={hero.ctas}
       />
     </Suspense>
